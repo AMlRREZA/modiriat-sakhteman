@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏢 مدیریت ساختمان</title>
+
+  <!-- فونت وزیر -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <!-- کتابخانه اکسل -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js">
+  </script>
+
+  <style>
+    /* ===== Reset ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Vazirmatn', 'Tahoma', sans-serif;
+      background: linear-gradient(135deg, #e8f0fe, #d4e4f7);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .app {
+      max-width: 1200px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 20, 50, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    /* ===== هدر ===== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #eef2f7;
+    }
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1a365d, #2b6cb0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header .sub {
+      color: #4a6fa5;
+      font-size: 0.9rem;
+      -webkit-text-fill-color: #4a6fa5;
+    }
+    /* ===== دکمه‌ها ===== */
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #3182ce, #2b6cb0);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(49, 130, 206, 0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(49, 130, 206, 0.45);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #38a169, #2f855a);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(56, 161, 105, 0.35);
+    }
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(56, 161, 105, 0.45);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #e53e3e, #c53030);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+    }
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(229, 62, 62, 0.4);
+    }
+    .btn-excel {
+      background: linear-gradient(135deg, #217346, #1e6b3d);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(33, 115, 70, 0.35);
+    }
+    .btn-excel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(33, 115, 70, 0.45);
+    }
+    .btn-print {
+      background: linear-gradient(135deg, #805ad5, #6b46c1);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(128, 90, 213, 0.35);
+    }
+    .btn-print:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(128, 90, 213, 0.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: #2d3748;
+      border: 2px solid #e2e8f0;
+    }
+    .btn-outline:hover {
+      background: #f7fafc;
+      border-color: #b0c4de;
+    }
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+    /* ===== بخش‌ها ===== */
+    .section {
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1a365d;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title span {
+      background: #ebf4ff;
+      padding: 2px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: #2b6cb0;
+    }
+    .form-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 140px;
+    }
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 4px;
+    }
+    .form-control {
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      transition: 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #3182ce;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(49, 130, 206, 0.12);
+    }
+    .expense-item,
+    .unit-item {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      align-items: center;
+      border: 1px solid #edf2f7;
+    }
+    .expense-item .form-group {
+      flex: 1;
+      min-width: 110px;
+    }
+    .unit-item .form-group {
+      flex: 1;
+      min-width: 80px;
+    }
+    /* ===== جستجو ===== */
+    .search-panel {
+      background: linear-gradient(135deg, #f0f7ff, #e6f0fa);
+      border-radius: 16px;
+      padding: 22px;
+      border: 1px solid #d4e4f7;
+      margin-bottom: 25px;
+    }
+    .search-result {
+      margin-top: 18px;
+      display: none;
+      animation: slideDown 0.35s ease;
+    }
+    .search-result.active {
+      display: block;
+    }
+    @keyframes slideDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .result-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      border-right: 5px solid #3182ce;
+    }
+    .result-card .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #edf2f7;
+      flex-wrap: wrap;
+    }
+    .result-card .detail-row:last-child {
+      border-bottom: none;
+    }
+    .result-card .label {
+      color: #4a5568;
+      font-weight: 500;
+    }
+    .result-card .value {
+      font-weight: 700;
+      color: #1a365d;
+    }
+    .result-card .value.paid {
+      color: #38a169;
+    }
+    .result-card .value.unpaid {
+      color: #e53e3e;
+    }
+    .badge-status {
+      display: inline-block;
+      padding: 3px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-paid {
+      background: #c6f6d5;
+      color: #276749;
+    }
+    .badge-unpaid {
+      background: #fed7d7;
+      color: #9b2c2c;
+    }
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    /* ===== جدول ===== */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid #edf2f7;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    thead {
+      background: linear-gradient(135deg, #2d3748, #1a202c);
+    }
+    th {
+      color: #fff;
+      padding: 10px 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #edf2f7;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 0.82rem;
+    }
+    tr:hover td {
+      background: #f7fafc;
+    }
+    .total-row td {
+      background: #ebf8ff !important;
+      font-weight: 700;
+      color: #1a365d;
+    }
+    .total-row td:last-child {
+      color: #2b6cb0;
+      font-size: 1.05rem;
+    }
+    /* ===== آمار ===== */
+    .progress-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+    .stat-item {
+      background: #f7fafc;
+      padding: 10px 18px;
+      border-radius: 12px;
+      flex: 1;
+      min-width: 100px;
+      text-align: center;
+      border: 1px solid #edf2f7;
+    }
+    .stat-item .number {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #1a365d;
+    }
+    .stat-item .stat-label {
+      font-size: 0.75rem;
+      color: #4a5568;
+    }
+    .stat-item.green .number {
+      color: #38a169;
+    }
+    .stat-item.red .number {
+      color: #e53e3e;
+    }
+    .stat-item.blue .number {
+      color: #3182ce;
+    }
+    .stat-item.gold .number {
+      color: #d69e2e;
+    }
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: #edf2f7;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 6px 0 12px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #38a169, #48bb78);
+      transition: width 0.8s ease;
+      width: 0%;
+    }
+    /* ===== تنظیمات کارت (فقط برای مدیریت) ===== */
+    .card-settings {
+      background: #f0f7ff;
+      border: 2px dashed #3182ce;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 25px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 15px;
+    }
+    .card-settings label {
+      font-weight: 700;
+      color: #1a365d;
+      font-size: 0.95rem;
+    }
+    .card-settings .form-group {
+      flex: 2;
+      min-width: 250px;
+    }
+    .card-settings .form-control {
+      background: #fff;
+      font-family: monospace;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+    .card-settings .btn {
+      flex: 0.5;
+      min-width: 100px;
+    }
+
+    /* ===== بخش توضیحات پایین صورتحساب (جزئیات هزینه‌ها و نکات) ===== */
+    .footer-note-section {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 25px;
+    }
+    .footer-note-section .form-group {
+      min-width: 100%;
+    }
+    .footer-note-section textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-family: 'Vazirmatn', sans-serif;
+      font-size: 0.95rem;
+      background: #fff;
+      transition: 0.2s;
+    }
+    .footer-note-section textarea:focus {
+      outline: none;
+      border-color: #3182ce;
+      box-shadow: 0 0 0 4px rgba(49, 130, 206, 0.12);
+    }
+    .footer-note-section .note-preview {
+      margin-top: 8px;
+      padding: 12px 16px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #edf2f7;
+      color: #2d3748;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      display: none;
+      line-height: 1.8;
+    }
+    .footer-note-section .note-preview.active {
+      display: block;
+    }
+
+    /* ===== شماره کارت در هدر صورتحساب (فقط در پرینت) ===== */
+    .print-card-number {
+      display: none;
+      text-align: center;
+      font-size: 1rem;
+      color: #2d3748;
+      background: #edf2f7;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin: 5px 0 10px;
+      font-family: monospace;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    /* ===== پرینت ===== */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 10px !important;
+      }
+      .app {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 10px !important;
+        background: #fff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .header-actions,
+      .search-panel,
+      .card-settings,
+      .footer-note-section .form-group,
+      .footer-actions,
+      #resultArea .btn,
+      .result-actions .btn {
+        display: none !important;
+      }
+      .footer-note-section .note-preview {
+        display: block !important;
+        border: 1px solid #ccc !important;
+        background: #f9f9f9 !important;
+        margin-top: 15px;
+        border-radius: 8px;
+        padding: 12px 16px;
+      }
+      .print-card-number {
+        display: block !important;
+      }
+      table {
+        font-size: 0.7rem !important;
+      }
+      th,
+      td {
+        padding: 4px 6px !important;
+      }
+      .result-card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        padding: 10px !important;
+      }
+      .progress-stats {
+        display: none !important;
+      }
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a365d;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 14px;
+      font-weight: 500;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      z-index: 9999;
+      opacity: 0;
+      transition: 0.4s ease;
+      pointer-events: none;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.success {
+      background: #276749;
+    }
+    .toast.error {
+      background: #9b2c2c;
+    }
+    .toast.warning {
+      background: #975a16;
+    }
+
+    /* ===== ریسپانسیو ===== */
+    @media (max-width: 768px) {
+      .app {
+        padding: 18px;
+      }
+      .header h1 {
+        font-size: 1.3rem;
+      }
+      .form-row {
+        flex-direction: column;
+      }
+      .form-group {
+        min-width: 100%;
+      }
+      .expense-item,
+      .unit-item {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .expense-item .form-group {
+        min-width: 100%;
+      }
+      .unit-item .form-group {
+        min-width: 100%;
+      }
+      .btn {
+        justify-content: center;
+      }
+      .result-card .detail-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      .card-settings {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .card-settings .form-group {
+        min-width: 100%;
+      }
+      .card-settings .btn {
+        width: 100%;
+      }
+      .footer-note-section .form-group {
+        min-width: 100%;
+      }
+      table {
+        font-size: 0.7rem;
+      }
+      th,
+      td {
+        padding: 4px 6px;
+      }
+    }
+    @media (max-width: 480px) {
+      .app {
+        padding: 12px;
+      }
+      .result-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+
+    <!-- هدر -->
+    <div class="header">
+      <div>
+        <h1>🏢 مدیریت ساختمان</h1>
+        <div class="sub">سیستم جامع مدیریت شارژ و پرداخت</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-excel no-print" id="exportExcelBtn">📊 خروجی اکسل</button>
+        <button class="btn btn-print no-print" id="printBtn">🖨️ پرینت</button>
+        <button class="btn btn-outline no-print" id="resetBtn">🔄 ریست نمونه</button>
+      </div>
+    </div>
+
+    <!-- ===== تنظیمات شماره کارت (فقط برای مدیریت) ===== -->
+    <div class="card-settings no-print">
+      <label>💳 شماره کارت دریافت واریز (مدیر):</label>
+      <div class="form-group">
+        <input type="text" id="managerCardInput" class="form-control" placeholder="مثال: 6037 9912 3456 7890" value="6037 9912 3456 7890" />
+      </div>
+      <button class="btn btn-primary" id="saveCardBtn">💾 ذخیره</button>
+    </div>
+
+    <!-- ===== توضیحات پایین صورتحساب (جزئیات هزینه‌ها و نکات) ===== -->
+    <div class="footer-note-section no-print">
+      <div class="section-title">📝 جزئیات هزینه‌ها و نکات مهم <span>زیر صورتحساب نمایش داده می‌شود</span></div>
+      <div class="form-group">
+        <label style="font-weight:600; color:#4a5568;">متن دلخواه خود را بنویسید (جزئیات هزینه‌ها، نکات رعایتی، مهلت پرداخت و ...):</label>
+        <textarea id="footerNoteInput" placeholder="مثلاً: 
+🔹 هزینه حقوق سرایدار: شامل حقوق پایه و مزایای ماهیانه
+🔹 هزینه آب و برق: بر اساس کنتورهای مشترک ساختمان
+🔹 هزینه تعمیرات: تعویض پمپ آب و لوله‌کشی
+
+⚠️ نکات مهم:
+• مهلت پرداخت تا پایان هر ماه
+• در صورت تاخیر ۵٪ جریمه دیرکرد اعمال می‌شود
+• لطفاً فیش واریزی را به شماره کارت درج شده ارسال کنید
+• با تشکر - مدیریت ساختمان"></textarea>
+      </div>
+      <div class="note-preview" id="footerNotePreview"></div>
+    </div>
+
+    <!-- جستجو -->
+    <div class="search-panel no-print">
+      <div class="section-title">🔍 جستجوی واحد <span>شماره واحد را وارد کنید</span></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>شماره واحد</label>
+          <input type="number" id="searchUnitInput" class="form-control" placeholder="مثال: ۳" min="1" />
+        </div>
+        <div class="form-group" style="flex:0.5;">
+          <button class="btn btn-primary" id="searchBtn" style="width:100%;">🔎 جستجو</button>
+        </div>
+        <div class="form-group" style="flex:0.5;">
+          <button class="btn btn-outline" id="clearSearchBtn" style="width:100%;">✖ پاک کردن</button>
+        </div>
+      </div>
+      <div id="searchResult" class="search-result"></div>
+    </div>
+
+    <!-- واحدها -->
+    <div class="section no-print">
+      <div class="section-title">⚙️ واحدها و ساکنین <span>تعداد واحدها را تنظیم کنید</span></div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group" style="max-width:200px;">
+          <label>تعداد کل واحدها</label>
+          <input type="number" id="unitCount" class="form-control" value="5" min="1" max="50" />
+        </div>
+        <button class="btn btn-primary" id="generateUnitsBtn">🔄 اعمال تعداد</button>
+      </div>
+      <div id="unitsContainer"></div>
+    </div>
+
+    <!-- هزینه‌ها -->
+    <div class="section no-print">
+      <div class="section-title">💰 هزینه‌های ماهیانه <span>ثابت و متغیر</span></div>
+      <div id="expensesContainer"></div>
+      <button class="btn btn-primary btn-sm" id="addExpenseBtn" style="margin-top:6px;">➕ افزودن هزینه جدید</button>
+    </div>
+
+    <!-- دکمه‌های اصلی -->
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin:20px 0 25px;" class="no-print">
+      <button class="btn btn-success" id="calculateBtn" style="padding:14px 40px; font-size:1.05rem;">🧮 محاسبه شارژ ماهیانه</button>
+      <button class="btn btn-excel" id="exportExcelBtn2" style="padding:14px 30px; font-size:1.05rem;">📊 خروجی اکسل</button>
+      <button class="btn btn-print" id="printBtn2" style="padding:14px 30px; font-size:1.05rem;">🖨️ پرینت</button>
+    </div>
+
+    <!-- نتیجه -->
+    <div id="resultArea"></div>
+
+  </div>
+
+  <script>
+    /* ================================================================
+       داده‌ها و متغیرهای سراسری
+    ================================================================ */
+    var unitData = [];
+    var expensesList = [];
+    var excelRows = [];
+    var managerCardNumber = '6037 9912 3456 7890';
+    var footerNote = '';
+
+    /* ================================================================
+       توابع کمکی
+    ================================================================ */
+    function showToast(message, type) {
+      type = type || 'info';
+      var toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast ' + type;
+      clearTimeout(toast._hideTimer);
+      setTimeout(function() { toast.classList.add('show'); }, 50);
+      toast._hideTimer = setTimeout(function() { toast.classList.remove('show'); }, 3500);
+    }
+
+    function getManagerCard() {
+      var input = document.getElementById('managerCardInput');
+      var val = input.value.trim();
+      if (val.length > 0) {
+        managerCardNumber = val;
+      }
+      return managerCardNumber;
+    }
+
+    function getFooterNote() {
+      var input = document.getElementById('footerNoteInput');
+      var val = input.value;
+      footerNote = val;
+      var preview = document.getElementById('footerNotePreview');
+      if (val.trim().length > 0) {
+        preview.textContent = val;
+        preview.classList.add('active');
+      } else {
+        preview.classList.remove('active');
+      }
+      return footerNote;
+    }
+
+    /* ================================================================
+       تولید واحدها
+    ================================================================ */
+    function generateUnits() {
+      var count = parseInt(document.getElementById('unitCount').value) || 1;
+      var container = document.getElementById('unitsContainer');
+      container.innerHTML = '';
+      unitData = [];
+      var card = getManagerCard();
+
+      for (var i = 1; i <= count; i++) {
+        var residents = (i % 3 === 0) ? 1 : (i % 2 === 0 ? 3 : 4);
+        var balance = (i % 2 === 0) ? 200000 : 0;
+        var note = (i === 3) ? 'تخفیف ویژه' : '';
+
+        unitData.push({
+          id: i,
+          residents: residents,
+          card: card,
+          paid: false,
+          payDate: null,
+          amount: 0,
+          balance: balance,
+          note: note
+        });
+
+        var div = document.createElement('div');
+        div.className = 'unit-item';
+        div.innerHTML =
+          '<span style="font-weight:700; min-width:70px; color:#1a365d;">واحد ' + i + '</span>' +
+          '<div class="form-group" style="flex:1;"><label>تعداد ساکنین</label><input type="number" class="unit-residents" value="' +
+          residents + '" min="0" max="20" style="max-width:120px;"></div>' +
+          '<div class="form-group" style="flex:1;"><label>مانده قبلی (تومان)</label><input type="number" class="unit-balance" value="' +
+          balance + '" style="max-width:140px;"></div>' +
+          '<div class="form-group" style="flex:1.5;"><label>توضیحات (واحد)</label><input type="text" class="unit-note" value="' +
+          note + '" style="max-width:150px;" placeholder="توضیح..."></div>' +
+          '<div class="form-group" style="flex:0.5; min-width:80px;"><label style="font-size:0.7rem; color:#718096;">وضعیت</label>' +
+          '<span class="badge-status badge-unpaid" id="statusBadge_' + i + '">پرداخت نشده</span></div>';
+        container.appendChild(div);
+      }
+      updateUnitData();
+      showToast('واحدها ایجاد شدند ✅', 'success');
+    }
+
+    function updateUnitData() {
+      var items = document.querySelectorAll('.unit-item');
+      items.forEach(function(el, idx) {
+        var inpRes = el.querySelector('.unit-residents');
+        var inpBal = el.querySelector('.unit-balance');
+        var inpNote = el.querySelector('.unit-note');
+        if (inpRes && unitData[idx]) {
+          unitData[idx].residents = parseInt(inpRes.value) || 0;
+        }
+        if (inpBal && unitData[idx]) {
+          unitData[idx].balance = parseInt(inpBal.value) || 0;
+        }
+        if (inpNote && unitData[idx]) {
+          unitData[idx].note = inpNote.value || '';
+        }
+        if (unitData[idx]) {
+          unitData[idx].card = getManagerCard();
+        }
+      });
+    }
+
+    /* ================================================================
+       مدیریت هزینه‌ها
+    ================================================================ */
+    function addExpense() {
+      var container = document.getElementById('expensesContainer');
+      var div = document.createElement('div');
+      div.className = 'expense-item';
+      div.innerHTML =
+        '<div class="form-group"><label>عنوان هزینه</label><input type="text" class="exp-desc form-control" placeholder="عنوان هزینه"></div>' +
+        '<div class="form-group"><label>مبلغ (تومان)</label><input type="number" class="exp-amount form-control" placeholder="۰"></div>' +
+        '<div class="form-group"><label>نوع</label><select class="exp-type form-control"><option value="fixed">ثابت (مساوی)</option><option value="per_person" selected>متغیر (نفری)</option></select></div>' +
+        '<button class="btn btn-danger btn-sm remove-expense-btn">✖</button>';
+      container.appendChild(div);
+      div.querySelector('.remove-expense-btn').addEventListener('click', function() {
+        removeExpense(this);
+      });
+    }
+
+    function removeExpense(btn) {
+      var item = btn.closest('.expense-item');
+      var container = document.getElementById('expensesContainer');
+      if (container.children.length > 1) {
+        item.remove();
+      } else {
+        showToast('حداقل یک هزینه باید وجود داشته باشد.', 'warning');
+      }
+    }
+
+    /* ================================================================
+       جستجوی واحد
+    ================================================================ */
+    function searchUnit() {
+      var input = document.getElementById('searchUnitInput');
+      var num = parseInt(input.value);
+      var resultDiv = document.getElementById('searchResult');
+
+      if (!num || num < 1 || num > unitData.length) {
+        showToast('واحد نامعتبر!', 'error');
+        resultDiv.classList.remove('active');
+        return;
+      }
+
+      var unit = unitData.find(function(u) { return u.id === num; });
+      if (!unit) {
+        showToast('واحد یافت نشد!', 'error');
+        resultDiv.classList.remove('active');
+        return;
+      }
+
+      var amount = unit.amount || 0;
+      var statusText = unit.paid ? 'پرداخت شده ✅' : 'پرداخت نشده ❌';
+      var statusClass = unit.paid ? 'badge-paid' : 'badge-unpaid';
+      var valueClass = unit.paid ? 'paid' : 'unpaid';
+      var payDateText = unit.payDate || '—';
+      var dueDate = new Date();
+      dueDate.setDate(dueDate.getDate() + 15);
+      var dueDateStr = dueDate.toLocaleDateString('fa-IR');
+      var balanceText = unit.balance > 0 ? unit.balance.toLocaleString() + ' (بدهی)' :
+        unit.balance < 0 ? Math.abs(unit.balance).toLocaleString() + ' (اضافه‌پرداخت)' : 'صفر';
+
+      resultDiv.innerHTML =
+        '<div class="result-card">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:12px;">' +
+        '<h3 style="color:#1a365d; font-size:1.2rem;">📋 اطلاعات واحد شماره ' + unit.id + '</h3>' +
+        '<span class="badge-status ' + statusClass + '">' + statusText + '</span>' +
+        '</div>' +
+        '<div class="detail-row"><span class="label">👥 تعداد ساکنین</span><span class="value">' + unit.residents +
+        ' نفر</span></div>' +
+        '<div class="detail-row"><span class="label">💰 مانده قبلی</span><span class="value" style="color:#d69e2e;">' +
+        balanceText + '</span></div>' +
+        '<div class="detail-row"><span class="label">📝 توضیحات (واحد)</span><span class="value">' + (unit.note || '—') +
+        '</span></div>' +
+        '<div class="detail-row"><span class="label">💰 مبلغ قابل پرداخت</span><span class="value" style="color:#2b6cb0; font-size:1.2rem;">' +
+        amount.toLocaleString() + ' تومان</span></div>' +
+        '<div class="detail-row"><span class="label">📅 تاریخ سررسید</span><span class="value">' + dueDateStr +
+        '</span></div>' +
+        '<div class="detail-row"><span class="label">📆 تاریخ پرداخت</span><span class="value ' + valueClass + '">' +
+        payDateText + '</span></div>' +
+        '<div class="detail-row" style="border-bottom:none; padding-bottom:0;"><span class="label">📊 وضعیت</span><span class="value ' +
+        valueClass + '">' + statusText + '</span></div>' +
+        '<div class="result-actions">' +
+        '<button class="btn btn-success btn-sm mark-paid-btn" data-id="' + unit.id + '">✅ ثبت پرداخت</button>' +
+        '<button class="btn btn-primary btn-sm download-receipt-btn" data-id="' + unit.id + '">📄 دانلود قبض</button>' +
+        '<button class="btn btn-outline btn-sm show-details-btn" data-id="' + unit.id + '">📖 جزئیات کامل</button>' +
+        '</div>' +
+        '</div>';
+
+      resultDiv.classList.add('active');
+
+      resultDiv.querySelector('.mark-paid-btn').addEventListener('click', function() {
+        markPaid(parseInt(this.dataset.id));
+      });
+      resultDiv.querySelector('.download-receipt-btn').addEventListener('click', function() {
+        downloadReceipt(parseInt(this.dataset.id));
+      });
+      resultDiv.querySelector('.show-details-btn').addEventListener('click', function() {
+        showUnitDetails(parseInt(this.dataset.id));
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById('searchUnitInput').value = '';
+      document.getElementById('searchResult').classList.remove('active');
+    }
+
+    /* ================================================================
+       عملیات روی واحدها
+    ================================================================ */
+    function markPaid(unitId) {
+      var unit = unitData.find(function(u) { return u.id === unitId; });
+      if (!unit) return;
+      if (unit.paid) {
+        showToast('این واحد قبلاً پرداخت شده است.', 'warning');
+        return;
+      }
+      unit.paid = true;
+      unit.payDate = new Date().toLocaleDateString('fa-IR');
+
+      var badge = document.getElementById('statusBadge_' + unitId);
+      if (badge) {
+        badge.className = 'badge-status badge-paid';
+        badge.textContent = 'پرداخت شده ✅';
+      }
+      if (document.getElementById('searchResult').classList.contains('active')) {
+        searchUnit();
+      }
+      if (document.getElementById('resultArea').innerHTML.trim() !== '') {
+        calculate();
+      }
+      showToast('پرداخت واحد ' + unitId + ' ثبت شد ✅', 'success');
+    }
+
+    function showUnitDetails(unitId) {
+      var unit = unitData.find(function(u) { return u.id === unitId; });
+      if (!unit) return;
+      var details = 'جزئیات شارژ این واحد:\n';
+      if (expensesList && expensesList.length > 0) {
+        var totalUnits = unitData.length;
+        var totalResidents = unitData.reduce(function(sum, u) { return sum + u.residents; }, 0);
+        expensesList.forEach(function(exp) {
+          var share = 0;
+          if (exp.type === 'fixed') {
+            share = exp.amount / totalUnits;
+          } else {
+            share = totalResidents > 0 ? (exp.amount / totalResidents) * unit.residents : 0;
+          }
+          details += '  - ' + exp.desc + ': ' + Math.round(share).toLocaleString() + ' تومان (' + (exp.type ===
+            'fixed' ? 'ثابت' : 'نفری') + ')\n';
+        });
+      } else {
+        details += '  (هزینه‌ای ثبت نشده است)\n';
+      }
+      details += '\n💰 مانده قبلی: ' + (unit.balance > 0 ? unit.balance.toLocaleString() + ' (بدهی)' :
+        unit.balance < 0 ? Math.abs(unit.balance).toLocaleString() + ' (اضافه‌پرداخت)' : 'صفر');
+      details += '\n📝 توضیحات واحد: ' + (unit.note || '—');
+      details += '\n\n💰 جمع کل قابل پرداخت: ' + unit.amount.toLocaleString() + ' تومان';
+      alert(details);
+    }
+
+    function downloadReceipt(unitId) {
+      var unit = unitData.find(function(u) { return u.id === unitId; });
+      if (!unit) return;
+      var dueDate = new Date(Date.now() + 15 * 86400000).toLocaleDateString('fa-IR');
+      var content =
+        '===============================\n' +
+        '🏢 قبض شارژ مدیریت ساختمان\n' +
+        '===============================\n' +
+        'واحد: ' + unit.id + '\n' +
+        'تعداد ساکنین: ' + unit.residents + ' نفر\n' +
+        'مانده قبلی: ' + (unit.balance > 0 ? unit.balance.toLocaleString() + ' (بدهی)' :
+          unit.balance < 0 ? Math.abs(unit.balance).toLocaleString() + ' (اضافه‌پرداخت)' : 'صفر') + '\n' +
+        'توضیحات واحد: ' + (unit.note || '—') + '\n' +
+        'مبلغ قابل پرداخت: ' + unit.amount.toLocaleString() + ' تومان\n' +
+        'وضعیت: ' + (unit.paid ? 'پرداخت شده ✅' : 'پرداخت نشده ❌') + '\n' +
+        'تاریخ سررسید: ' + dueDate + '\n' +
+        'شماره کارت (واریز به): ' + unit.card + '\n' +
+        '===============================\n';
+      var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'قبض_واحد_' + unit.id + '.txt';
+      link.click();
+      URL.revokeObjectURL(link.href);
+      showToast('قبض واحد ' + unitId + ' دانلود شد 📄', 'success');
+    }
+
+    /* ================================================================
+       محاسبه شارژ (با بخش جزئیات و نکات زیر صورتحساب)
+    ================================================================ */
+    function calculate() {
+      updateUnitData();
+      var units = unitData;
+      var numUnits = units.length;
+      if (numUnits === 0) {
+        showToast('لطفاً حداقل یک واحد تعریف کنید.', 'error');
+        return;
+      }
+      var totalResidents = units.reduce(function(sum, u) { return sum + u.residents; }, 0);
+
+      var expenseItems = document.querySelectorAll('.expense-item');
+      var totalFixed = 0,
+        totalPerPerson = 0;
+      expensesList = [];
+
+      expenseItems.forEach(function(el) {
+        var desc = el.querySelector('.exp-desc').value || 'بدون عنوان';
+        var amount = parseFloat(el.querySelector('.exp-amount').value) || 0;
+        var type = el.querySelector('.exp-type').value;
+        if (amount > 0) {
+          expensesList.push({ desc: desc, amount: amount, type: type });
+          if (type === 'fixed') totalFixed += amount;
+          else totalPerPerson += amount;
+        }
+      });
+
+      if (totalFixed === 0 && totalPerPerson === 0) {
+        showToast('هیچ هزینه‌ای وارد نشده است.', 'warning');
+        return;
+      }
+
+      var fixedPerUnit = totalFixed / numUnits;
+      var perPersonRate = totalResidents > 0 ? totalPerPerson / totalResidents : 0;
+      var grandTotal = 0;
+      var paidCount = 0;
+
+      units.forEach(function(unit) {
+        var varShare = perPersonRate * unit.residents;
+        var totalPay = fixedPerUnit + varShare + unit.balance;
+        unit.amount = Math.round(totalPay);
+        grandTotal += unit.amount;
+        if (unit.paid) paidCount++;
+      });
+
+      var noteText = getFooterNote();
+      var cardNumber = getManagerCard();
+
+      // ساخت HTML
+      var resultHTML =
+        '<div style="background:#f0fff4; border:2px solid #48bb78; border-radius:16px; padding:20px; margin-top:10px;" id="printSection">' +
+        '<h3 style="margin:0 0 5px 0; color:#1a365d;">📋 صورتحساب ماه جاری</h3>' +
+        '<div class="print-card-number">💳 شماره کارت واریز: ' + cardNumber + '</div>' +
+        '<div class="progress-stats">' +
+        '<div class="stat-item blue"><div class="number">' + numUnits + '</div><div class="stat-label">تعداد واحدها</div></div>' +
+        '<div class="stat-item gold"><div class="number">' + totalResidents +
+        '</div><div class="stat-label">کل ساکنین</div></div>' +
+        '<div class="stat-item green"><div class="number">' + paidCount +
+        '</div><div class="stat-label">پرداخت شده</div></div>' +
+        '<div class="stat-item red"><div class="number">' + (numUnits - paidCount) +
+        '</div><div class="stat-label">پرداخت نشده</div></div>' +
+        '<div class="stat-item blue"><div class="number">' + Math.round((paidCount / numUnits) * 100) +
+        '%</div><div class="stat-label">درصد پرداخت</div></div>' +
+        '</div>' +
+        '<div class="progress-bar-container"><div class="progress-bar-fill" style="width:' + (paidCount / numUnits) *
+        100 + '%;"></div></div>' +
+        '<div style="display:flex; gap:20px; flex-wrap:wrap; margin:12px 0; background:#e2e8f0; padding:10px 16px; border-radius:10px;">' +
+        '<span><strong>کل هزینه ثابت:</strong> ' + totalFixed.toLocaleString() + ' تومان</span>' +
+        '<span><strong>کل هزینه متغیر:</strong> ' + totalPerPerson.toLocaleString() + ' تومان</span>' +
+        '<span><strong>مجموع هزینه‌ها:</strong> ' + (totalFixed + totalPerPerson).toLocaleString() + ' تومان</span>' +
+        '<span><strong>جمع دریافتی (با احتساب مانده):</strong> ' + grandTotal.toLocaleString() + ' تومان</span>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>واحد</th><th>ساکنین</th><th>سهم ثابت</th><th>سهم متغیر</th><th>مانده قبلی</th><th>توضیحات (واحد)</th><th>مبلغ قابل پرداخت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>';
+
+      units.forEach(function(unit) {
+        var fixedShare = fixedPerUnit;
+        var varShare = perPersonRate * unit.residents;
+        var totalPay = unit.amount;
+        var statusClass = unit.paid ? 'badge-paid' : 'badge-unpaid';
+        var statusText = unit.paid ? 'پرداخت شده ✅' : 'پرداخت نشده ❌';
+
+        resultHTML +=
+          '<tr>' +
+          '<td><strong>واحد ' + unit.id + '</strong></td>' +
+          '<td>' + unit.residents + ' نفر</td>' +
+          '<td>' + Math.round(fixedShare).toLocaleString() + '</td>' +
+          '<td>' + Math.round(varShare).toLocaleString() + '</td>' +
+          '<td style="color:' + (unit.balance > 0 ? '#e53e3e' : unit.balance < 0 ? '#38a169' : '#718096') + ';">' +
+          (unit.balance > 0 ? '+' : '') + unit.balance.toLocaleString() + '</td>' +
+          '<td style="font-size:0.75rem; max-width:80px; word-wrap:break-word;">' + (unit.note || '—') + '</td>' +
+          '<td style="color:#2b6cb0; font-weight:700;">' + totalPay.toLocaleString() + '</td>' +
+          '<td><span class="badge-status ' + statusClass + '">' + statusText + '</span></td>' +
+          '<td class="no-print">' +
+          '<button class="btn btn-success btn-sm mark-paid-btn" data-id="' + unit.id + '"' + (unit.paid ?
+            ' disabled style="opacity:0.4;"' : '') + '>✅</button>' +
+          '<button class="btn btn-primary btn-sm show-details-btn" data-id="' + unit.id + '">📖</button>' +
+          '<button class="btn btn-outline btn-sm download-receipt-btn" data-id="' + unit.id + '">📄</button>' +
+          '</td>' +
+          '</tr>';
+      });
+
+      resultHTML +=
+        '<tr class="total-row"><td colspan="6">جمع کل دریافتی</td><td colspan="3">' + grandTotal.toLocaleString() +
+        ' تومان</td></tr>' +
+        '</tbody></table></div>';
+
+      // ===== بخش جزئیات و نکات (زیر صورتحساب) =====
+      if (noteText.trim().length > 0) {
+        resultHTML +=
+          '<div style="margin-top:18px; padding:16px 20px; background:#f7fafc; border-radius:12px; border-right:4px solid #3182ce; white-space:pre-wrap; font-size:0.9rem; color:#2d3748; line-height:1.9;">' +
+          '📝 <strong>جزئیات هزینه‌ها و نکات مهم:</strong><br>' +
+          noteText.replace(/\n/g, '<br>') +
+          '</div>';
+      }
+
+      resultHTML +=
+        '<p style="font-size:0.8rem; color:#718096; margin-top:12px;">🔹 این صورتحساب به صورت خودکار توسط سیستم مدیریت ساختمان تولید شده است.</p>' +
+        '</div>';
+
+      document.getElementById('resultArea').innerHTML = resultHTML;
+
+      document.querySelectorAll('.mark-paid-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          markPaid(parseInt(this.dataset.id));
+        });
+      });
+      document.querySelectorAll('.show-details-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          showUnitDetails(parseInt(this.dataset.id));
+        });
+      });
+      document.querySelectorAll('.download-receipt-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          downloadReceipt(parseInt(this.dataset.id));
+        });
+      });
+
+      prepareExcelData(units, totalFixed, totalPerPerson, grandTotal, totalResidents, noteText);
+      showToast('محاسبه با موفقیت انجام شد ✅', 'success');
+    }
+
+    /* ================================================================
+       اکسل (با بخش جزئیات و نکات)
+    ================================================================ */
+    function prepareExcelData(units, totalFixed, totalPerPerson, grandTotal, totalResidents, noteText) {
+      excelRows = [];
+      excelRows.push(['📋 گزارش صورتحساب - مدیریت ساختمان']);
+      excelRows.push(['تاریخ تولید', new Date().toLocaleDateString('fa-IR')]);
+      excelRows.push([]);
+      excelRows.push(['خلاصه هزینه‌ها', '']);
+      excelRows.push(['کل هزینه ثابت', totalFixed.toLocaleString() + ' تومان']);
+      excelRows.push(['کل هزینه متغیر (نفری)', totalPerPerson.toLocaleString() + ' تومان']);
+      excelRows.push(['مجموع کل هزینه‌ها', (totalFixed + totalPerPerson).toLocaleString() + ' تومان']);
+      excelRows.push(['تعداد کل ساکنین', totalResidents + ' نفر']);
+      excelRows.push(['تعداد واحدها', units.length]);
+      var paidCount = units.filter(function(u) { return u.paid; }).length;
+      excelRows.push(['تعداد پرداخت شده', paidCount]);
+      excelRows.push(['درصد پرداخت', Math.round((paidCount / units.length) * 100) + '%']);
+      if (noteText.trim().length > 0) {
+        excelRows.push([]);
+        excelRows.push(['📝 جزئیات هزینه‌ها و نکات مهم:', '']);
+        var noteLines = noteText.split('\n');
+        noteLines.forEach(function(line) {
+          if (line.trim().length > 0) {
+            excelRows.push(['', line.trim()]);
+          }
+        });
+      }
+      excelRows.push([]);
+      excelRows.push(['واحد', 'تعداد ساکنین', 'سهم ثابت (تومان)', 'سهم متغیر (تومان)', 'مانده قبلی (تومان)',
+        'توضیحات (واحد)', 'مبلغ قابل پرداخت (تومان)', 'وضعیت پرداخت'
+      ]);
+
+      var fixedPerUnit = totalFixed / units.length;
+      var perPersonRate = totalResidents > 0 ? totalPerPerson / totalResidents : 0;
+      units.forEach(function(u) {
+        var varShare = perPersonRate * u.residents;
+        excelRows.push([
+          'واحد ' + u.id,
+          u.residents,
+          Math.round(fixedPerUnit).toLocaleString(),
+          Math.round(varShare).toLocaleString(),
+          u.balance.toLocaleString(),
+          u.note || '',
+          u.amount.toLocaleString(),
+          u.paid ? 'پرداخت شده' : 'پرداخت نشده'
+        ]);
+      });
+      excelRows.push(['جمع کل', '', '', '', '', '', grandTotal.toLocaleString(), '']);
+    }
+
+    function exportToExcel() {
+      if (!excelRows || excelRows.length < 3) {
+        showToast('لطفاً ابتدا روی "محاسبه شارژ" کلیک کنید.', 'warning');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('کتابخانه اکسل بارگذاری نشد.', 'error');
+        return;
+      }
+      try {
+        var wb = XLSX.utils.book_new();
+        var ws = XLSX.utils.aoa_to_sheet(excelRows);
+        ws['!cols'] = [{ wch: 22 }, { wch: 15 }, { wch: 25 }, { wch: 25 }, { wch: 25 }, { wch: 25 }, { wch: 25 },
+          { wch: 18 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws, 'صورتحساب');
+        XLSX.writeFile(wb, 'صورتحساب_مدیریت_ساختمان.xlsx');
+        showToast('فایل اکسل دانلود شد 📊', 'success');
+      } catch (e) {
+        showToast('خطا در ساخت اکسل: ' + e.message, 'error');
+      }
+    }
+
+    /* ================================================================
+       پرینت
+    ================================================================ */
+    function printReport() {
+      window.print();
+    }
+
+    /* ================================================================
+       ریست نمونه
+    ================================================================ */
+    function resetAll() {
+      document.getElementById('unitCount').value = 5;
+      generateUnits();
+
+      var container = document.getElementById('expensesContainer');
+      container.innerHTML = '';
+
+      var sampleExpenses = [
+        { desc: 'حقوق سرایدار', amount: 5000000, type: 'fixed' },
+        { desc: 'آب، برق و نظافت', amount: 3500000, type: 'per_person' },
+        { desc: 'تعمیرات و نگهداری', amount: 1500000, type: 'fixed' }
+      ];
+
+      sampleExpenses.forEach(function(exp) {
+        var div = document.createElement('div');
+        div.className = 'expense-item';
+        div.innerHTML =
+          '<div class="form-group"><label>عنوان هزینه</label><input type="text" class="exp-desc form-control" value="' +
+          exp.desc + '"></div>' +
+          '<div class="form-group"><label>مبلغ (تومان)</label><input type="number" class="exp-amount form-control" value="' +
+          exp.amount + '"></div>' +
+          '<div class="form-group"><label>نوع</label><select class="exp-type form-control"><option value="fixed"' +
+          (exp.type === 'fixed' ? ' selected' : '') + '>ثابت (مساوی)</option><option value="per_person"' +
+          (exp.type === 'per_person' ? ' selected' : '') + '>متغیر (نفری)</option></select></div>' +
+          '<button class="btn btn-danger btn-sm remove-expense-btn">✖</button>';
+        container.appendChild(div);
+        div.querySelector('.remove-expense-btn').addEventListener('click', function() {
+          removeExpense(this);
+        });
+      });
+
+      // مقدار پیش‌فرض برای توضیحات پایین
+      document.getElementById('footerNoteInput').value =
+        '🔹 هزینه حقوق سرایدار: شامل حقوق پایه و مزایای ماهیانه\n' +
+        '🔹 هزینه آب و برق: بر اساس کنتورهای مشترک ساختمان\n' +
+        '🔹 هزینه تعمیرات: تعویض پمپ آب و لوله‌کشی\n' +
+        '\n' +
+        '⚠️ نکات مهم:\n' +
+        '• مهلت پرداخت تا پایان هر ماه\n' +
+        '• در صورت تاخیر ۵٪ جریمه دیرکرد اعمال می‌شود\n' +
+        '• لطفاً فیش واریزی را به شماره کارت درج شده ارسال کنید\n' +
+        '• با تشکر - مدیریت ساختمان';
+
+      // به‌روزرسانی پیش‌نمایش
+      var preview = document.getElementById('footerNotePreview');
+      var val = document.getElementById('footerNoteInput').value;
+      if (val.trim().length > 0) {
+        preview.textContent = val;
+        preview.classList.add('active');
+      } else {
+        preview.classList.remove('active');
+      }
+
+      document.getElementById('resultArea').innerHTML = '';
+      document.getElementById('searchResult').classList.remove('active');
+      document.getElementById('searchUnitInput').value = '';
+      excelRows = [];
+      showToast('سیستم ریست شد 🔄', 'success');
+    }
+
+    /* ================================================================
+       ذخیره شماره کارت
+    ================================================================ */
+    function saveManagerCard() {
+      var input = document.getElementById('managerCardInput');
+      var val = input.value.trim();
+      if (val.length < 10) {
+        showToast('شماره کارت معتبر وارد کنید.', 'warning');
+        return;
+      }
+      managerCardNumber = val;
+      unitData.forEach(function(u) {
+        u.card = managerCardNumber;
+      });
+      if (document.getElementById('searchResult').classList.contains('active')) {
+        searchUnit();
+      }
+      if (document.getElementById('resultArea').innerHTML.trim() !== '') {
+        calculate();
+      }
+      showToast('شماره کارت ذخیره شد 💳', 'success');
+    }
+
+    /* ================================================================
+       اتصال رویدادها
+    ================================================================ */
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('generateUnitsBtn').addEventListener('click', generateUnits);
+      document.getElementById('addExpenseBtn').addEventListener('click', addExpense);
+      document.getElementById('calculateBtn').addEventListener('click', calculate);
+      document.getElementById('searchBtn').addEventListener('click', searchUnit);
+      document.getElementById('clearSearchBtn').addEventListener('click', clearSearch);
+      document.getElementById('resetBtn').addEventListener('click', resetAll);
+      document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+      document.getElementById('exportExcelBtn2').addEventListener('click', exportToExcel);
+      document.getElementById('saveCardBtn').addEventListener('click', saveManagerCard);
+      document.getElementById('printBtn').addEventListener('click', printReport);
+      document.getElementById('printBtn2').addEventListener('click', printReport);
+
+      document.getElementById('searchUnitInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') searchUnit();
+      });
+
+      // پیش‌نمایش توضیحات پایین
+      document.getElementById('footerNoteInput').addEventListener('input', function() {
+        getFooterNote();
+      });
+
+      managerCardNumber = document.getElementById('managerCardInput').value.trim();
+      resetAll();
+    });
+  </script>
+
+</body>
+</html>
